@@ -1,5 +1,5 @@
 from pynput import keyboard as kb
-import time
+import time, subprocess
 
 letters = []
 running = True
@@ -11,7 +11,6 @@ def on_key_press(key):
     if hasattr(key, "char"):
         current_time = time.time()
         if last_key_pressed is not None:
-            time_difference = current_time - last_key_pressed 
             print(f"time since last key press {time_difference} ")
             last_key_pressed = current_time
             letters.append(key.char)
@@ -34,9 +33,26 @@ while running == True:
     else:
         time_difference = time.time() - last_key_pressed
         if time_difference >= 5.000:
-            seperator = ""
-            word  = seperator.join(letters)
-            print("Entered word: " + word)
-            running = False
+            if not letters:
+                print("No Command Entered")
+                last_key_pressed = time.time()
+                continue
+            else:
+                seperator = ""
+                word  = seperator.join(letters)
+                print("Entered Code: " + word)
+                running = False
+        else:
+            continue
 kb.listener.stop()
 kb.listener.join()
+
+match word:
+    case "imbadatmaths":
+        print("Bad at Maths? No worries!")
+        subprocess.run('calc.exe')
+    case "lemmenotethisdown":
+        print("Notepad for the dude who wanna note")
+        subprocess.run("notepad.exe")
+    case _:
+        print("Unrecognized Command")
