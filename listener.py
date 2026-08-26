@@ -23,7 +23,7 @@ def on_key_press(key):
 def command_executor(word):
     if word in valid_commands:
         #subprocess.run(valid_commands[word]) removed temporarily for debugging
-        print(valid_commands[word]) #right now only prints to debug
+        print(valid_commands[word] + '\n') #right now only prints to debug
     else:
         print("Invalid or Unknown Command")
 
@@ -56,6 +56,7 @@ def main_menu():
         time.sleep(1)
     else:
         if user_pref == 1:
+            kb.listener = kb.Listener(on_press=on_key_press)
             print("Started Capturing")
             kb.listener.start()
             current_time = time.time()
@@ -68,34 +69,26 @@ def main_menu():
         elif user_pref == 4:
             print(f"\n {valid_commands}")
 
+while True:
+    while running == None :
+        running = main_menu()
 
-kb.listener = kb.Listener(
-    on_press=on_key_press
-)
-
-
-while running != True :
-    running = main_menu()
-
-
-
-while running == True:
-    if last_key_pressed == None:
-        continue
-    else:
-        time_difference = time.time() - last_key_pressed
-        if time_difference >= timeout_buffer:
-            if not letters:
-                print("No Command Entered, Resetting Time")
-                last_key_pressed = time.time()
-                continue
-            else:
-                word  = "".join(letters)
-                print("Entered Code: " + word)
-                running = False
-
-
-
-kb.listener.stop()
-kb.listener.join()
-command_executor(word)
+    while running == True:
+        if last_key_pressed == None:
+            continue
+        else:
+            time_difference = time.time() - last_key_pressed
+            if time_difference >= timeout_buffer:
+                if not letters:
+                    print("No Command Entered, Resetting Time")
+                    last_key_pressed = time.time()
+                    continue
+                else:
+                    word  = "".join(letters)
+                    print("Entered Code: " + word)
+                    running = None
+                    letters = []
+                    last_key_pressed = None
+    kb.listener.stop()
+    kb.listener.join()
+    command_executor(word)
