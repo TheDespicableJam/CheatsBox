@@ -11,11 +11,16 @@ with open('valid_commands.json', 'r') as c_list:
 
 def on_key_press(key):
     global last_key_pressed 
+    global letters
+    global running
     if hasattr(key, "char"):
         if last_key_pressed is not None:
             current_time = time.time()
             last_key_pressed = current_time 
             letters.append(key.char)
+    elif key == kb.Key.esc:
+        letters = []
+        running = None
     else:
         print("Key type not allowed")
 
@@ -86,9 +91,8 @@ while True:
                 else:
                     word  = "".join(letters)
                     print("Entered Code: " + word)
-                    running = None
+                    command_executor(word)
                     letters = []
-                    last_key_pressed = None
+                    last_key_pressed = time.time()
     kb.listener.stop()
     kb.listener.join()
-    command_executor(word)
