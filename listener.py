@@ -1,15 +1,13 @@
 from pynput import keyboard as kb
-import time, subprocess
+import time, subprocess, json
 
 letters = []
 running = None
 last_key_pressed = None
 timeout_buffer = 3.000
-valid_commands = {
-        "imbadatmaths" : "calc.exe",
-        "ishouldnotethisdown" : "notepad.exe",
-        "wheresthatfile" : "explorer.exe"
-    }
+
+with open('valid_commands.json', 'r') as c_list:
+    valid_commands = json.load(c_list)
 
 def on_key_press(key):
     global last_key_pressed 
@@ -33,12 +31,23 @@ def command_adding_screen():
     custom_command = input("Enter a custom Command:\n")
     output = input("Input the result to see:\n")
     valid_commands[custom_command] = output
-    print(valid_commands) #for debugging only
+    with open('valid_commands.json', 'w') as file:
+        json.dump(valid_commands, file) 
+
+def command_removal_screen():
+    delete_this_command = input("Enter the name of the command you want to delete:\n")
+    if delete_this_command in valid_commands:
+        valid_commands.pop(delete_this_command)
+        with open('valid_commands.json', 'w') as file:
+            json.dump(valid_commands, file)
+        print("Command Deleted\n")
+    else:
+        print('Command Not Found in Valid Commands\n')
 
 def main_menu():
     global last_key_pressed
     print('current screen: Main Menu')
-    print("Select what to do: \n1] Start Key Capture \n2] Add/Remove Commands\n")
+    print("Select what to do: \n1] Start Key Capture \n2] Add Commands\n3] Remove Commands\n4] View Valid Commands\n")
     user_pref = input()
     try:
         user_pref = int(user_pref)
@@ -54,6 +63,10 @@ def main_menu():
             return True
         elif user_pref == 2:
             command_adding_screen()
+        elif user_pref == 3:
+            command_removal_screen()
+        elif user_pref == 4:
+            print(f"\n {valid_commands}")
 
 
 kb.listener = kb.Listener(
